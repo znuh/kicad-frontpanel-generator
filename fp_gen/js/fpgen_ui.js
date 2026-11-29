@@ -925,6 +925,9 @@ document.addEventListener("DOMContentLoaded", function() {
 	/* add config load/save event handler */
 	document.getElementById('cfg_load_save_ul').addEventListener('click', cfg_import_export);
 
+	/* initialize tooltips */
+	[...document.querySelectorAll('[data-bs-toggle="tooltip"]')].map(trigger_el => new bootstrap.Tooltip(trigger_el));
+
 	/* load config from last session - if one exists */
 	ls_load_config(localStorage.getItem('last_file') ?? 'no_file');
 });
