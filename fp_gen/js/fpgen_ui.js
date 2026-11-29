@@ -872,9 +872,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	/* Preview background selection */
 	document.getElementById('preview_bg').addEventListener('input', (evt) => {
-		const color = evt.target.value;
+		/* Use inverted text color for 'No data yet.' or text won't be readable */
+		const fg_colors = {white : 'black', black : 'white'};
+		const bg_color = evt.target.value;
 		const disp  = document.getElementById('svg_display');
-		disp.style.backgroundColor = color;
+		disp.style.backgroundColor = bg_color;
+		disp.style.color = fg_colors[bg_color] ?? '';
 	});
 
 	/* Dowload PCB FP */
