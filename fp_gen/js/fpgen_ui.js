@@ -395,6 +395,9 @@ function set_output_fmt(output_mode) {
 	if (sel_node.value !== output_mode)
 		sel_node.value = output_mode;
 
+	/* Remove invalid indicator */
+	sel_node.classList.remove('is-invalid');
+
 	/* Config card */
 	show_container('output_info_no_fmt', false);
 	show_container('cfg_kicad', kicad_output);
@@ -706,6 +709,7 @@ function ls_load_config(fname) {
 }
 
 function KicadLoader(str, fname) {
+	const filesel_elem = document.getElementById('kicad_file_upload');
 	const supported_kicad_versions = {"9.0" : true, "10.0" : true};
 	let version_info = "No file loaded yet.";
 	let output_info = "No input file loaded yet.";
@@ -742,6 +746,8 @@ function KicadLoader(str, fname) {
 		 */
 		config.kicad_output.output_kicad_version = (parseFloat(source_pcb.kicad_ver) >= 10.0) ? 10.0 : 9.0;
 		output_info = "Output KiCad version: " + config.kicad_output.output_kicad_version;
+
+		filesel_elem.classList.remove('is-invalid'); // remove invalid indicator
 
 		/* Try to load config for this filename from localStorage */
 		ls_load_config(fname);
@@ -785,6 +791,7 @@ function KicadLoader(str, fname) {
 		update_preview();
 	}
 	else {
+		filesel_elem.classList.add('is-invalid'); // add invalid indicator
 		ui_message('error-modal', {
 			title : 'Loading input file failed',
 			html  : '<b>Could not load input file.</b><br>Make sure you are using a <code>.kicad_pcb</code> file for a recent KiCad version.'

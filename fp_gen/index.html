@@ -83,8 +83,8 @@
 
 		<!-- File input button -->
         <div class="input-group input-group-lg">
-			<label for="kicad_file_upload" class="input-group-text">Input board file:</label>
-			<input class="form-control form-control-lg" id="kicad_file_upload" type="file" accept=".kicad_pcb">
+			<label for="kicad_file_upload" class="input-group-text"><strong>Input board file:</strong></label>
+			<input class="form-control form-control-lg is-invalid" id="kicad_file_upload" type="file" accept=".kicad_pcb" required>
 		</div>
 
 		<div class="mt-2">
@@ -101,9 +101,9 @@
         <h3>2) Choose Output Format</h3>
       </div>
       <div class="card-body">
-		<div class="input-group" style="max-width: 400px;">
-			<span class="input-group-text col-4" id="output_fmt_ig">Output Format:</span>
-			<select class="form-select" aria-label="Output Format" aria-describedby="output_fmt_ig" id="output_fmt">
+		<div class="input-group" style="max-width: 450px;">
+			<span class="input-group-text col-5" id="output_fmt_ig"><strong>Output Format:</strong></span>
+			<select class="form-select is-invalid" aria-label="Output Format" aria-describedby="output_fmt_ig" id="output_fmt" required>
 			  <option value="" selected disabled hidden>Not set</option>
 			  <option value="kicad">KiCad PCB</option>
 			  <option value="SVG">Scalable Vector Graphics (SVG)</option>
