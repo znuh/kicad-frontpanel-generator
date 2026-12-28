@@ -271,9 +271,9 @@ function mk_kicad_preview_radios() {
 	mask_group.addEventListener('change', kicad_preview_color_changed);
 
 	/* set initial silkscreen color */
-	document.getElementById('preview_silkscreen_color').style.backgroundColor = cfg.silkscreen_color;
+	document.getElementById('preview_silkscreen_color').style.backgroundColor = cfg['F.SilkS'];
 	document.getElementById('preview_silkscreen_cname').textContent =
-		(cfg.silkscreen_color === '#000000') ? 'black' : 'white';
+		(cfg['F.SilkS'] === '#000000') ? 'black' : 'white';
 
 	cfg_entry = 'F.Cu';
 	adopt_template(finish_group, 'color_sel_radiobtn', surface_colors, role_transl);
