@@ -8,6 +8,14 @@
   <link href="bootstrap-icons-1.13.2/bootstrap-icons.min.css" rel="stylesheet" >
   <script src="js/theme_init.js"></script>
   <style>
+	.finput-zone {
+	  cursor: pointer;
+	  transition: all 0.2s ease-in-out;
+	}
+	.finput-zone:hover,
+	.finput-zone:focus-within {
+	  background-color: var(--bs-secondary-bg);
+	}
 	.color-rect-sm {
 	  display: inline-block;
 	  width: 18px;
@@ -73,7 +81,7 @@
       <div class="card-body">
 
 		<!-- Drag & Drop Note -->
-        <div id="drop_note" class="text-center">
+        <div id="drop_note" class="text-center rounded border border-secondary finput-zone" role="button" tabindex="0">
           <span class="fs-1 d-block">📂</span>
           <span class="fs-5 fw-semibold d-block">Drag & drop your <code>.kicad_pcb</code> anywhere to (re)load the input file.</span>
           <span class="text-muted small">or click to browse your computer</span>
