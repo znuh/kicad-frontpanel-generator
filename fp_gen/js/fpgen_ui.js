@@ -35,8 +35,7 @@ function ui_theme_setup() {
 	});
 }
 
-/* base_id: 'error-modal' for error modal ;)
- *          or 'notify-toast' for a smol notification toast. */
+/* base_id: 'error-modal' for error modal ;) */
 function ui_message(base_id, parms) {
 	document.getElementById(base_id+'-title').textContent = parms.title;
 
@@ -793,12 +792,6 @@ function KicadLoader(str, fname) {
 						<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 					</div>`;
 			}, 100);
-			/*
-			ui_message('notify-toast', {
-				title : '🛈 Note',
-				text  : 'Layer map imported from User.Comments text.',
-			});
-			*/
 		}
 		update_preview();
 	}
