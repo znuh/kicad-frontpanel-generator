@@ -61,6 +61,7 @@ function ui_dropzone_setup(finput) {
 
 	window.addEventListener('drop', (e) => {
 		e.preventDefault();
+		document.getElementById('cfg_imported_alert').textContent = ""; // clear existing config imported note - if any
 		const files = e.dataTransfer.files;
 		if(files.length !== 1) return;
 		finput.files = files;
@@ -783,10 +784,21 @@ function KicadLoader(str, fname) {
 			if (output_mode != config.output_mode)
 				set_output_fmt(output_mode);
 			ls_save_config();
+
+			/* Show Layer map imported notification after a short delay */
+			setTimeout(() => {
+				document.getElementById("cfg_imported_alert").innerHTML = `
+					<div class="alert alert-info mt-3 alert-dismissible d-inline-flex">
+						<div class="me-5"><i class="bi bi-info-circle-fill me-2"></i>Layer map imported from User.Comments text.</div>
+						<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+					</div>`;
+			}, 100);
+			/*
 			ui_message('notify-toast', {
 				title : '🛈 Note',
 				text  : 'Layer map imported from User.Comments text.',
 			});
+			*/
 		}
 		update_preview();
 	}
@@ -859,12 +871,14 @@ document.addEventListener("DOMContentLoaded", function() {
 		n.addEventListener('click', copy_clipboard);
 	});
 
-	/* Clear value on click to allow reloading the same file */
 	const file_upload = document.getElementById('kicad_file_upload');
-	file_upload.addEventListener('click', e => e.target.value="");
+	file_upload.addEventListener('click', e => {
+		e.target.value=""; // clear value on click to allow reloading the same file
+		document.getElementById('cfg_imported_alert').textContent = ""; // clear existing config imported note - if any
+	});
 	file_upload.addEventListener('change', e => fileReader(e, KicadLoader), false);
 
-	/* Do the same for JSON config file input */
+	/* Clear value on click to allow reloading the same file for JSON config file input */
 	const cfg_file_upload = document.getElementById('cfg_json_finput');
 	cfg_file_upload.addEventListener('click', e => e.target.value="");
 	cfg_file_upload.addEventListener('change', e => fileReader(e, JSON_CfgLoader), false);
