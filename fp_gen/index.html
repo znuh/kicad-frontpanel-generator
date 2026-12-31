@@ -27,6 +27,12 @@
 	  width: 20px;
 	  height: 20px;
 	}
+	/* add hover effect to check buttons */
+	.btn-check + .btn.btn:hover {
+	  color: var(--bs-btn-hover-color);
+	  background-color: var(--bs-btn-hover-bg);
+	  border-color: var(--bs-btn-hover-border-color);
+	}
   </style>
 </head>
 <body>
@@ -62,10 +68,10 @@
 
 	<!-- template for Color Selection Radio Buttons (e.g. KiCad Preview Soldermask Color) -->
 	<template id="color_sel_radiobtn">
-			  <input type="radio" class="btn-check" name="CHANGEME" autocomplete="off" data-role="colorsel_input">
-			  <label class="btn btn-outline-primary d-inline-flex align-items-center gap-2" for="CHANGEME" data-role="colorsel_label">
-				  <span class="color-rect-sm rounded" data-role="colorsel_color"></span>
-			  </label>
+		<input type="radio" class="btn-check" name="CHANGEME" autocomplete="off" data-role="colorsel_input">
+		<label class="btn btn-outline-primary d-inline-flex align-items-center gap-2" for="CHANGEME" data-role="colorsel_label">
+			<span class="color-rect-sm rounded" data-role="colorsel_color"></span>
+		</label>
 	</template>
 
   <!-- Root container -->
