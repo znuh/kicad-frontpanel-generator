@@ -3,6 +3,7 @@
  */
 
 /* Further ideas:
+ * - KiCad PCB output: set mask + surface finish to values selected for preview
  * - UI: option to keep/convert/drop knockout text for SVG output (laser fps)
  */
 

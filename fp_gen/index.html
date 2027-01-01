@@ -8,6 +8,14 @@
   <link href="bootstrap-icons-1.13.2/bootstrap-icons.min.css" rel="stylesheet" >
   <script src="js/theme_init.js"></script>
   <style>
+	.finput-zone {
+	  cursor: pointer;
+	  transition: all 0.2s ease-in-out;
+	}
+	.finput-zone:hover,
+	.finput-zone:focus-within {
+	  background-color: var(--bs-secondary-bg);
+	}
 	.color-rect-sm {
 	  display: inline-block;
 	  width: 18px;
@@ -19,12 +27,18 @@
 	  width: 20px;
 	  height: 20px;
 	}
+	/* add hover effect to check buttons */
+	.btn-check + .btn.btn:hover {
+	  color: var(--bs-btn-hover-color);
+	  background-color: var(--bs-btn-hover-bg);
+	  border-color: var(--bs-btn-hover-border-color);
+	}
   </style>
 </head>
 <body>
 
   <!-- Dark/light theme switcher -->
-  <div class="position-fixed top-0 end-0 m-3 z-3">
+  <div class="position-absolute top-0 end-0 m-3 z-3">
     <button class="btn btn-outline-secondary btn-sm dropdown-toggle d-flex align-items-center" id="bd-theme" type="button" aria-expanded="false" data-bs-toggle="dropdown" aria-label="Toggle theme">
       <span class="theme-icon-active">🌓</span>
       <span class="ms-2">Theme</span>
@@ -44,26 +58,26 @@
 		  <td class="fs-4">&#10132;</td>
 		  <td>
 			  <select class="form-select" aria-label="Output Layers" data-role="kicad_layers_out"></select>
-			  <input type="color" data-role="svg_color_out" value="#000000" />
+			  <input type="color" aria-label="SVG Output Color" data-role="svg_color_out" value="#000000" />
 		  </td>
 		  <td data-role="svg_layer_enable" hidden>
-			  <input class="form-check-input" type="checkbox" style="transform: scale(1.5);" checked>
+			  <input class="form-check-input" type="checkbox" aria-label="Enable layer in SVG output" style="transform: scale(1.5);" checked>
 		  </td>
 		</tr>
 	</template>
 
 	<!-- template for Color Selection Radio Buttons (e.g. KiCad Preview Soldermask Color) -->
 	<template id="color_sel_radiobtn">
-			  <input type="radio" class="btn-check" name="CHANGEME" autocomplete="off" data-role="colorsel_input">
-			  <label class="btn btn-outline-primary d-inline-flex align-items-center gap-2" for="CHANGEME" data-role="colorsel_label">
-				  <span class="color-rect-sm rounded" data-role="colorsel_color"></span>
-			  </label>
+		<input type="radio" class="btn-check" name="CHANGEME" autocomplete="off" data-role="colorsel_input">
+		<label class="btn btn-outline-primary d-inline-flex align-items-center gap-2" for="CHANGEME" data-role="colorsel_label">
+			<span class="color-rect-sm rounded" data-role="colorsel_color"></span>
+		</label>
 	</template>
 
   <!-- Root container -->
   <div class="container my-2">
     <h1>KiCad Frontpanel Generator</h1>
-    Version: 2026-11-19; Source: <a href="https://github.com/znuh/kicad-frontpanel-generator">Git Repository</a>
+    Version: dev/UI-testing (2026-11-29:1); Source: <a href="https://github.com/znuh/kicad-frontpanel-generator">Git Repository</a>
 
     <!-- File Input -->
     <div class="card mx-auto mt-3">
@@ -73,7 +87,7 @@
       <div class="card-body">
 
 		<!-- Drag & Drop Note -->
-        <div id="drop_note" class="text-center">
+        <div id="drop_note" class="text-center rounded border border-secondary finput-zone" role="button" tabindex="0">
           <span class="fs-1 d-block">📂</span>
           <span class="fs-5 fw-semibold d-block">Drag & drop your <code>.kicad_pcb</code> anywhere to (re)load the input file.</span>
           <span class="text-muted small">or click to browse your computer</span>
@@ -83,8 +97,8 @@
 
 		<!-- File input button -->
         <div class="input-group input-group-lg">
-			<label for="kicad_file_upload" class="input-group-text">Input board file:</label>
-			<input class="form-control form-control-lg" id="kicad_file_upload" type="file" accept=".kicad_pcb">
+			<label for="kicad_file_upload" class="input-group-text"><strong>Input board file:</strong></label>
+			<input class="form-control form-control-lg is-invalid" id="kicad_file_upload" type="file" accept=".kicad_pcb" required>
 		</div>
 
 		<div class="mt-2">
@@ -92,6 +106,9 @@
 		<span id="kicad_version_info">No file loaded yet.</span>
 		</div>
 		<span class="ms-3 text-warning-emphasis" data-role="version_warning" hidden><b>⚠️ Unknown / unsupported KiCad version!</b></span>
+
+		<!-- Alert for config imported from KiCad PCB -->
+		<div role="alert" id="cfg_imported_alert"></div>
       </div>
     </div> <!-- card -->
 
@@ -101,9 +118,9 @@
         <h3>2) Choose Output Format</h3>
       </div>
       <div class="card-body">
-		<div class="input-group" style="max-width: 400px;">
-			<span class="input-group-text col-4" id="output_fmt_ig">Output Format:</span>
-			<select class="form-select" aria-label="Output Format" aria-describedby="output_fmt_ig" id="output_fmt">
+		<div class="input-group" style="max-width: 450px;">
+			<span class="input-group-text col-5" id="output_fmt_ig"><strong>Output Format:</strong></span>
+			<select class="form-select is-invalid" aria-label="Output Format" aria-describedby="output_fmt_ig" id="output_fmt" required>
 			  <option value="" selected disabled hidden>Not set</option>
 			  <option value="kicad">KiCad PCB</option>
 			  <option value="SVG">Scalable Vector Graphics (SVG)</option>
@@ -120,7 +137,7 @@
       <div class="card-body d-none" id="cfg_kicad">
 
 		<table class="table w-auto caption-top text-nowrap">
-		  <caption class="text-center fs-4 fw-semibold text-body">KiCad Layer Mapping</caption>
+		  <caption class="text-center fs-4 fw-semibold text-body">KiCad Layer Mapping &nbsp;<i class="bi bi-info-circle-fill" tabindex="0" role="button" aria-label="More information" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="You can assign one or multiple output layers to each input layer.<br>Use <b>Unassigned</b> for unused input layers.</b>"></i></caption>
 		  <thead>
 			<tr>
 			  <th scope="col"></th>
@@ -134,25 +151,28 @@
 		  </tbody>
 		</table>
 
-		<div class="input-group" style="max-width: 450px;">
-		  <div class="input-group-text">
-			<input class="form-check-input mt-0" id="cb_keep_3d" type="checkbox" value="" aria-label="Checkbox to keep 3D models in output">
-			<label class="form-check-label ms-2" for="cb_keep_3d">Keep 3D Models</label>
-		  </div>
-		  <div class="input-group-text">
-			<label for="z_ofs" class="form-text-label">Z-axis offset:</label>
-		  </div>
-		  <input type="text" inputmode="numeric" class="form-control" aria-label="z_ofs" id="z_ofs" value="-8.0">
-		  <div class="input-group-text">
-			<label class="form-text-label">mm</label>
-		  </div>
+		<div class="d-flex align-items-center gap-3">
+			<div class="input-group" style="max-width: 450px;">
+			  <div class="input-group-text">
+				<input class="form-check-input mt-0" id="cb_keep_3d" type="checkbox" value="" aria-label="Checkbox to keep 3D models in output">
+				<label class="form-check-label ms-2" for="cb_keep_3d">Keep 3D Models</label>
+			  </div>
+			  <div class="input-group-text">
+				<label for="z_ofs" class="form-text-label">Z-axis offset:</label>
+			  </div>
+			  <input type="text" inputmode="numeric" class="form-control" aria-label="z_ofs" id="z_ofs" value="-8.0">
+			  <div class="input-group-text">
+				<label class="form-text-label">mm</label>
+			  </div>
+			</div>
+			<i class="bi bi-info-circle-fill fs-4" tabindex="0" role="button" aria-label="More information" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="3D models of components with no frontpanel layers will always be discarded.<br>The Z-axis offset is used to place the 3D models below the frontpanel. -8mm is usually a reasonable initial value."></i>
 		</div>
 
       </div> <!-- card body -->
       <div class="card-body d-none" id="cfg_SVG">
 
 		<table class="table w-auto caption-top text-nowrap">
-		  <caption class="text-center fs-4 fw-semibold text-body">KiCad to SVG Layer Mapping</caption>
+		  <caption class="text-center fs-4 fw-semibold text-body">KiCad to SVG Layer Mapping &nbsp;<i class="bi bi-info-circle-fill" tabindex="0" role="button" aria-label="More information" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="You can assign different SVG output colors to the input layers.</b>"></i></caption>
 		  <thead>
 			<tr>
 			  <th scope="col"></th>
@@ -170,15 +190,18 @@
 
       <!-- save/load config -->
       <div class="card-body d-none" id="cfg_load_save">
-		<div class="dropdown">
-		  <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-			Import/Export Configuration
-		  </button>
-		  <ul class="dropdown-menu" id="cfg_load_save_ul">
-			<li><button class="dropdown-item" type="button">Import JSON file</button></li>
-			<li><button class="dropdown-item" type="button">Export JSON file</button></li>
-			<li><button class="dropdown-item" type="button">Export as KiCad User.Comments Text</button></li>
-		  </ul>
+		<div class="d-flex align-items-center gap-3">
+			<div class="dropdown">
+			  <button class="btn btn-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+				Import/Export Configuration
+			  </button>
+			  <ul class="dropdown-menu" id="cfg_load_save_ul">
+				<li><button class="dropdown-item" type="button">Import JSON file</button></li>
+				<li><button class="dropdown-item" type="button">Export JSON file</button></li>
+				<li><button class="dropdown-item" type="button">Export as KiCad User.Comments Text</button></li>
+			  </ul>
+			</div>
+			<i class="bi bi-info-circle-fill fs-4" tabindex="0" role="button" aria-label="More information" data-bs-toggle="tooltip" data-bs-html="true" data-bs-title="With the <b>Export as KiCad User.Comments Text</b> option you can define the layer map directly in your KiCad PCB file.<br>Apart from this, the generator remembers your last configuration."></i>
 		</div>
       </div> <!-- card body -->
 
@@ -202,10 +225,13 @@
 			</div>
 		</div> <!-- input-group -->
 
-		<div class="input-group">
-			<span class="input-group-text col-2" id="preview_silk_label">Silkscreen:</span>
-			<span class="input-group-text gap-2"><span class="color-rect-sm rounded" id="preview_silkscreen_color"></span><span id="preview_silkscreen_cname"></span></span>
-		</div> <!-- input-group -->
+		<div class="d-flex align-items-center gap-2">
+			<div class="input-group w-auto">
+				<span class="input-group-text" id="preview_silk_label">Silkscreen:</span>
+				<span class="input-group-text gap-2"><span class="color-rect-sm rounded" id="preview_silkscreen_color"></span><span id="preview_silkscreen_cname"></span></span>
+			</div> <!-- input-group -->
+			<small class="text-body text-nowrap">(automatically chosen for selected soldermask)</small>
+		</div>
 
 		<div class="input-group">
 			<span class="input-group-text col-2" id="preview_finish_label">Surface Finish:</span>
@@ -279,20 +305,6 @@
 		  </div>
 		</div>
 	  </div>
-	</div>
-
-	<!-- notify toast message -->
-	<div class="toast-container position-fixed bottom-0 end-0 p-3">
-		<div class="toast" role="alert" aria-live="assertive" aria-atomic="true" id="notify-toast">
-		  <div class="toast-header">
-			<!-- <img src="..." class="rounded me-2" alt="..."> -->
-			<!-- <strong class="me-2">🛈</strong> -->
-			<strong class="me-auto" id="notify-toast-title">Henlo</strong>
-			<!-- <small>11 mins ago</small> -->
-			<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Close"></button>
-		  </div>
-		  <div class="toast-body" id="notify-toast-text">Henlo</div>
-		</div>
 	</div>
 
 	<!-- Config -> KiCad User.Comments export modal -->

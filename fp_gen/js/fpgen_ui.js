@@ -35,8 +35,7 @@ function ui_theme_setup() {
 	});
 }
 
-/* base_id: 'error-modal' for error modal ;)
- *          or 'notify-toast' for a smol notification toast. */
+/* base_id: 'error-modal' for error modal ;) */
 function ui_message(base_id, parms) {
 	document.getElementById(base_id+'-title').textContent = parms.title;
 
@@ -61,6 +60,7 @@ function ui_dropzone_setup(finput) {
 
 	window.addEventListener('drop', (e) => {
 		e.preventDefault();
+		document.getElementById('cfg_imported_alert').textContent = ""; // clear existing config imported note - if any
 		const files = e.dataTransfer.files;
 		if(files.length !== 1) return;
 		finput.files = files;
@@ -271,9 +271,9 @@ function mk_kicad_preview_radios() {
 	mask_group.addEventListener('change', kicad_preview_color_changed);
 
 	/* set initial silkscreen color */
-	document.getElementById('preview_silkscreen_color').style.backgroundColor = cfg.silkscreen_color;
+	document.getElementById('preview_silkscreen_color').style.backgroundColor = cfg['F.SilkS'];
 	document.getElementById('preview_silkscreen_cname').textContent =
-		(cfg.silkscreen_color === '#000000') ? 'black' : 'white';
+		(cfg['F.SilkS'] === '#000000') ? 'black' : 'white';
 
 	cfg_entry = 'F.Cu';
 	adopt_template(finish_group, 'color_sel_radiobtn', surface_colors, role_transl);
@@ -394,6 +394,9 @@ function set_output_fmt(output_mode) {
 	const sel_node = document.getElementById('output_fmt');
 	if (sel_node.value !== output_mode)
 		sel_node.value = output_mode;
+
+	/* Remove invalid indicator */
+	sel_node.classList.remove('is-invalid');
 
 	/* Config card */
 	show_container('output_info_no_fmt', false);
@@ -706,6 +709,7 @@ function ls_load_config(fname) {
 }
 
 function KicadLoader(str, fname) {
+	const filesel_elem = document.getElementById('kicad_file_upload');
 	const supported_kicad_versions = {"9.0" : true, "10.0" : true};
 	let version_info = "No file loaded yet.";
 	let output_info = "No input file loaded yet.";
@@ -743,6 +747,8 @@ function KicadLoader(str, fname) {
 		config.kicad_output.output_kicad_version = (parseFloat(source_pcb.kicad_ver) >= 10.0) ? 10.0 : 9.0;
 		output_info = "Output KiCad version: " + config.kicad_output.output_kicad_version;
 
+		filesel_elem.classList.remove('is-invalid'); // remove invalid indicator
+
 		/* Try to load config for this filename from localStorage */
 		ls_load_config(fname);
 
@@ -777,14 +783,20 @@ function KicadLoader(str, fname) {
 			if (output_mode != config.output_mode)
 				set_output_fmt(output_mode);
 			ls_save_config();
-			ui_message('notify-toast', {
-				title : '🛈 Note',
-				text  : 'Layer map imported from User.Comments text.',
-			});
+
+			/* Show Layer map imported notification after a short delay */
+			setTimeout(() => {
+				document.getElementById("cfg_imported_alert").innerHTML = `
+					<div class="alert alert-info mt-3 alert-dismissible d-inline-flex">
+						<div class="me-5"><i class="bi bi-info-circle-fill me-2"></i>Layer map imported from User.Comments text.</div>
+						<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+					</div>`;
+			}, 100);
 		}
 		update_preview();
 	}
 	else {
+		filesel_elem.classList.add('is-invalid'); // add invalid indicator
 		ui_message('error-modal', {
 			title : 'Loading input file failed',
 			html  : '<b>Could not load input file.</b><br>Make sure you are using a <code>.kicad_pcb</code> file for a recent KiCad version.'
@@ -852,12 +864,14 @@ document.addEventListener("DOMContentLoaded", function() {
 		n.addEventListener('click', copy_clipboard);
 	});
 
-	/* Clear value on click to allow reloading the same file */
 	const file_upload = document.getElementById('kicad_file_upload');
-	file_upload.addEventListener('click', e => e.target.value="");
+	file_upload.addEventListener('click', e => {
+		e.target.value=""; // clear value on click to allow reloading the same file
+		document.getElementById('cfg_imported_alert').textContent = ""; // clear existing config imported note - if any
+	});
 	file_upload.addEventListener('change', e => fileReader(e, KicadLoader), false);
 
-	/* Do the same for JSON config file input */
+	/* Clear value on click to allow reloading the same file for JSON config file input */
 	const cfg_file_upload = document.getElementById('cfg_json_finput');
 	cfg_file_upload.addEventListener('click', e => e.target.value="");
 	cfg_file_upload.addEventListener('change', e => fileReader(e, JSON_CfgLoader), false);
@@ -872,9 +886,12 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	/* Preview background selection */
 	document.getElementById('preview_bg').addEventListener('input', (evt) => {
-		const color = evt.target.value;
+		/* Use inverted text color for 'No data yet.' or text won't be readable */
+		const fg_colors = {white : 'black', black : 'white'};
+		const bg_color = evt.target.value;
 		const disp  = document.getElementById('svg_display');
-		disp.style.backgroundColor = color;
+		disp.style.backgroundColor = bg_color;
+		disp.style.color = fg_colors[bg_color] ?? '';
 	});
 
 	/* Dowload PCB FP */
@@ -924,6 +941,9 @@ document.addEventListener("DOMContentLoaded", function() {
 
 	/* add config load/save event handler */
 	document.getElementById('cfg_load_save_ul').addEventListener('click', cfg_import_export);
+
+	/* initialize tooltips */
+	[...document.querySelectorAll('[data-bs-toggle="tooltip"]')].map(trigger_el => new bootstrap.Tooltip(trigger_el));
 
 	/* load config from last session - if one exists */
 	ls_load_config(localStorage.getItem('last_file') ?? 'no_file');
